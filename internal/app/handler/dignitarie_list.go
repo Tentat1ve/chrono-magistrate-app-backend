@@ -216,10 +216,12 @@ func (h *Handler) upload(ctx *gin.Context, prefix string, file *multipart.FileHe
 // @Summary      Публикация услуги
 // @Description  Заполняет необязательные поля черновика текущего пользователя и меняет статус на «опубликован». Для гостя — 401. Требует авторизации.
 // @Tags         Услуги
-// @Accept       json
+// @Accept       x-www-form-urlencoded
 // @Produce      json
 // @Security     ApiKeyAuth
-// @Param        body  body      serializer.PublishDignitarieListRequest  true  "Краткое описание и две даты по теме"
+// @Param        description formData string true "Краткое описание"
+// @Param        start_date formData string true "Дата начала (ГГГГ-ММ-ДД)"
+// @Param        end_date formData string true "Дата окончания (ГГГГ-ММ-ДД)"
 // @Success      200   {object}  serializer.DignitarieListJSON
 // @Failure      400   {object}  serializer.ErrorJSON
 // @Failure      401   {object}  serializer.ErrorJSON
@@ -227,7 +229,7 @@ func (h *Handler) upload(ctx *gin.Context, prefix string, file *multipart.FileHe
 // @Router       /dignitarie_lists/draft/publish [put]
 func (h *Handler) PublishDignitarieListDraft(ctx *gin.Context) {
 	var req serializer.PublishDignitarieListRequest
-	if err := ctx.ShouldBindJSON(&req); err != nil {
+	if err := ctx.ShouldBind(&req); err != nil {
 		h.errorJSON(ctx, http.StatusBadRequest, "заполните description, start_date и end_date")
 		return
 	}
@@ -290,11 +292,11 @@ func (h *Handler) DeleteDignitarieList(ctx *gin.Context) {
 // @Summary      Лайк
 // @Description  Ставит (liked = 1) или отменяет (liked = 0) лайк текущего пользователя. Требует авторизации.
 // @Tags         Услуги
-// @Accept       json
+// @Accept       x-www-form-urlencoded
 // @Produce      json
 // @Security     ApiKeyAuth
 // @Param        id    path      int                      true  "ID услуги"
-// @Param        body  body      serializer.LikeRequest   true  "liked: 1 — поставить, 0 — отменить"
+// @Param        liked formData int true "1 — поставить лайк, 0 — отменить" Enums(0, 1)
 // @Success      200   {object}  serializer.LikeResponse
 // @Failure      400   {object}  serializer.ErrorJSON
 // @Failure      401   {object}  serializer.ErrorJSON
@@ -307,7 +309,7 @@ func (h *Handler) LikeDignitarieList(ctx *gin.Context) {
 	}
 
 	var req serializer.LikeRequest
-	if err := ctx.ShouldBindJSON(&req); err != nil {
+	if err := ctx.ShouldBind(&req); err != nil {
 		h.errorJSON(ctx, http.StatusBadRequest, "поле liked должно быть 0 или 1")
 		return
 	}

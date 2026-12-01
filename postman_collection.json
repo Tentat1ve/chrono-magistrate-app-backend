@@ -5,35 +5,154 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/api" },
-    { "key": "token", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "createdId",
+      "value": ""
+    },
+    {
+      "key": "demoLogin",
+      "value": ""
+    }
   ],
   "item": [
     {
-      "name": "1. Список (гость)",
+      "name": "01. Список (гость)",
       "request": {
         "method": "GET",
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists?date=1570-01-01", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists"], "query": [{ "key": "date", "value": "1570-01-01" }] }
-      }
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists?date=1570-01-01",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists"
+          ],
+          "query": [
+            {
+              "key": "date",
+              "value": "1570-01-01"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "2. Лента (гость)",
+      "name": "02. Лента (гость)",
       "request": {
         "method": "GET",
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/feed", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "feed"] }
-      }
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/feed",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "feed"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "3. Регистрация",
+      "name": "03. Регистрация",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"login\": \"newuser\",\n  \"password\": \"secret123\"\n}" },
-        "url": { "raw": "{{baseUrl}}/users/register", "host": ["{{baseUrl}}"], "path": ["users", "register"] }
-      }
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "login",
+              "value": "{{demoLogin}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "secret123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "register"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('demoLogin', 'labdemo_' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "4. Вход (сохраняет токен)",
+      "name": "04. Вход (сохраняет токен)",
       "event": [
         {
           "listen": "test",
@@ -41,95 +160,544 @@
             "type": "text/javascript",
             "exec": [
               "const body = pm.response.json();",
-              "if (body.access_token) { pm.collectionVariables.set('token', body.access_token); }"
+              "if (body.access_token) { pm.collectionVariables.set('token', body.access_token); }",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
             ]
           }
         }
       ],
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"login\": \"tentative\",\n  \"password\": \"password123\"\n}" },
-        "url": { "raw": "{{baseUrl}}/users/login", "host": ["{{baseUrl}}"], "path": ["users", "login"] }
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "login",
+              "value": "{{demoLogin}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "secret123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
       }
     },
     {
-      "name": "5. Лента (с токеном)",
+      "name": "05. Лента (с токеном)",
       "request": {
         "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/feed", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "feed"] }
-      }
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/feed",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "feed"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "6. Добавление (черновик) с изображением и видео",
+      "name": "06. Добавление (черновик) с изображением и видео",
       "request": {
         "method": "POST",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
         "body": {
           "mode": "formdata",
           "formdata": [
-            { "key": "name", "value": "Дмитрий Михайлович Пожарский", "type": "text" },
-            { "key": "image", "type": "file", "src": [] },
-            { "key": "video", "type": "file", "src": [] }
+            {
+              "key": "name",
+              "value": "Дмитрий Михайлович Пожарский",
+              "type": "text"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "video",
+              "type": "file",
+              "src": []
+            }
           ]
         },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists"] }
-      }
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('createdId', String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "7. Черновик",
+      "name": "07. Черновик",
       "request": {
         "method": "GET",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/draft", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "draft"] }
-      }
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/draft",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "draft"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "8. Публикация черновика (с токеном)",
+      "name": "08. Публикация черновика (с токеном)",
       "request": {
         "method": "PUT",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"description\": \"Руководитель Второго ополчения\",\n  \"start_date\": \"1612-01-01\",\n  \"end_date\": \"1612-12-31\"\n}" },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/draft/publish", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "draft", "publish"] }
-      }
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "description",
+              "value": "Руководитель Второго ополчения",
+              "type": "text"
+            },
+            {
+              "key": "start_date",
+              "value": "1612-01-01",
+              "type": "text"
+            },
+            {
+              "key": "end_date",
+              "value": "1612-12-31",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/draft/publish",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "draft",
+            "publish"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "9. Публикация черновика (гость — 401)",
+      "name": "09. Публикация черновика (гость — 401)",
       "request": {
         "method": "PUT",
-        "auth": { "type": "noauth" },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"description\": \"Руководитель Второго ополчения\",\n  \"start_date\": \"1612-01-01\",\n  \"end_date\": \"1612-12-31\"\n}" },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/draft/publish", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "draft", "publish"] }
-      }
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "description",
+              "value": "Руководитель Второго ополчения",
+              "type": "text"
+            },
+            {
+              "key": "start_date",
+              "value": "1612-01-01",
+              "type": "text"
+            },
+            {
+              "key": "end_date",
+              "value": "1612-12-31",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/draft/publish",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "draft",
+            "publish"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
     },
     {
       "name": "10. Лайк",
       "request": {
         "method": "POST",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"liked\": 1\n}" },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/4/like", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "4", "like"] }
-      }
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "liked",
+              "value": "1",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/4/like",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "4",
+            "like"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "11. Удаление",
+      "name": "11. Удаление чужой карточки (403)",
       "request": {
         "method": "DELETE",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/8", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "8"] }
-      }
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "1"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "12. Выход (токен в чёрный список)",
+      "name": "12. Удаление",
+      "request": {
+        "method": "DELETE",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/{{createdId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "{{createdId}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Выход (токен в чёрный список)",
       "request": {
         "method": "POST",
-        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
-        "url": { "raw": "{{baseUrl}}/users/logout", "host": ["{{baseUrl}}"], "path": ["users", "logout"] }
-      }
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "logout"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Токен отозван', () => pm.response.to.have.status(200));",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Черновик после выхода (отозванный токен — 401)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/draft",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "draft"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Отозванный токен отклонён', () => pm.response.to.have.status(401));",
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

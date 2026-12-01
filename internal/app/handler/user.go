@@ -18,16 +18,17 @@ import (
 // @Summary      Регистрация
 // @Description  Создаёт пользователя; пароль хранится в виде bcrypt-хеша и в ответе не возвращается. Доступна гостю.
 // @Tags         Пользователи
-// @Accept       json
+// @Accept       x-www-form-urlencoded
 // @Produce      json
-// @Param        body  body      serializer.RegisterRequest  true  "Логин (3–50 символов) и пароль (от 6 символов)"
+// @Param        login formData string true "Логин (3–50 символов)"
+// @Param        password formData string true "Пароль (6–72 символа)"
 // @Success      201   {object}  serializer.UserJSON
 // @Failure      400   {object}  serializer.ErrorJSON
 // @Failure      409   {object}  serializer.ErrorJSON
 // @Router       /users/register [post]
 func (h *Handler) RegisterUser(ctx *gin.Context) {
 	var req serializer.RegisterRequest
-	if err := ctx.ShouldBindJSON(&req); err != nil {
+	if err := ctx.ShouldBind(&req); err != nil {
 		h.errorJSON(ctx, http.StatusBadRequest, "укажите login (3–50 символов) и password (от 6 символов)")
 		return
 	}
@@ -55,16 +56,17 @@ func (h *Handler) RegisterUser(ctx *gin.Context) {
 // @Summary      Аутентификация
 // @Description  Проверяет логин и пароль и выдаёт JWT. Токен передаётся в заголовке Authorization: Bearer <токен>. Доступна гостю.
 // @Tags         Пользователи
-// @Accept       json
+// @Accept       x-www-form-urlencoded
 // @Produce      json
-// @Param        body  body      serializer.LoginRequest  true  "Логин и пароль"
+// @Param        login formData string true "Логин"
+// @Param        password formData string true "Пароль"
 // @Success      200   {object}  serializer.LoginResponse
 // @Failure      400   {object}  serializer.ErrorJSON
 // @Failure      401   {object}  serializer.ErrorJSON
 // @Router       /users/login [post]
 func (h *Handler) LoginUser(ctx *gin.Context) {
 	var req serializer.LoginRequest
-	if err := ctx.ShouldBindJSON(&req); err != nil {
+	if err := ctx.ShouldBind(&req); err != nil {
 		h.errorJSON(ctx, http.StatusBadRequest, "укажите login и password")
 		return
 	}

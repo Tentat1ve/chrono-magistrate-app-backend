@@ -74,16 +74,6 @@ definitions:
       status:
         type: string
     type: object
-  serializer.LikeRequest:
-    properties:
-      liked:
-        enum:
-        - 0
-        - 1
-        type: integer
-    required:
-    - liked
-    type: object
   serializer.LikeResponse:
     properties:
       dignitarie_list_id:
@@ -92,16 +82,6 @@ definitions:
         type: integer
       likes_count:
         type: integer
-    type: object
-  serializer.LoginRequest:
-    properties:
-      login:
-        type: string
-      password:
-        type: string
-    required:
-    - login
-    - password
     type: object
   serializer.LoginResponse:
     properties:
@@ -114,33 +94,6 @@ definitions:
       token_type:
         example: Bearer
         type: string
-    type: object
-  serializer.PublishDignitarieListRequest:
-    properties:
-      description:
-        type: string
-      end_date:
-        type: string
-      start_date:
-        type: string
-    required:
-    - description
-    - end_date
-    - start_date
-    type: object
-  serializer.RegisterRequest:
-    properties:
-      login:
-        maxLength: 50
-        minLength: 3
-        type: string
-      password:
-        maxLength: 72
-        minLength: 6
-        type: string
-    required:
-    - login
-    - password
     type: object
   serializer.StatusResponse:
     properties:
@@ -280,7 +233,7 @@ paths:
   /dignitarie_lists/{id}/like:
     post:
       consumes:
-      - application/json
+      - application/x-www-form-urlencoded
       description: Ставит (liked = 1) или отменяет (liked = 0) лайк текущего пользователя.
         Требует авторизации.
       parameters:
@@ -289,12 +242,14 @@ paths:
         name: id
         required: true
         type: integer
-      - description: 'liked: 1 — поставить, 0 — отменить'
-        in: body
-        name: body
+      - description: 1 — поставить лайк, 0 — отменить
+        enum:
+        - 0
+        - 1
+        in: formData
+        name: liked
         required: true
-        schema:
-          $ref: '#/definitions/serializer.LikeRequest'
+        type: integer
       produces:
       - application/json
       responses:
@@ -346,16 +301,25 @@ paths:
   /dignitarie_lists/draft/publish:
     put:
       consumes:
-      - application/json
+      - application/x-www-form-urlencoded
       description: Заполняет необязательные поля черновика текущего пользователя и
         меняет статус на «опубликован». Для гостя — 401. Требует авторизации.
       parameters:
-      - description: Краткое описание и две даты по теме
-        in: body
-        name: body
+      - description: Краткое описание
+        in: formData
+        name: description
         required: true
-        schema:
-          $ref: '#/definitions/serializer.PublishDignitarieListRequest'
+        type: string
+      - description: Дата начала (ГГГГ-ММ-ДД)
+        in: formData
+        name: start_date
+        required: true
+        type: string
+      - description: Дата окончания (ГГГГ-ММ-ДД)
+        in: formData
+        name: end_date
+        required: true
+        type: string
       produces:
       - application/json
       responses:
@@ -415,16 +379,20 @@ paths:
   /users/login:
     post:
       consumes:
-      - application/json
+      - application/x-www-form-urlencoded
       description: 'Проверяет логин и пароль и выдаёт JWT. Токен передаётся в заголовке
         Authorization: Bearer <токен>. Доступна гостю.'
       parameters:
-      - description: Логин и пароль
-        in: body
-        name: body
+      - description: Логин
+        in: formData
+        name: login
         required: true
-        schema:
-          $ref: '#/definitions/serializer.LoginRequest'
+        type: string
+      - description: Пароль
+        in: formData
+        name: password
+        required: true
+        type: string
       produces:
       - application/json
       responses:
@@ -466,16 +434,20 @@ paths:
   /users/register:
     post:
       consumes:
-      - application/json
+      - application/x-www-form-urlencoded
       description: Создаёт пользователя; пароль хранится в виде bcrypt-хеша и в ответе
         не возвращается. Доступна гостю.
       parameters:
-      - description: Логин (3–50 символов) и пароль (от 6 символов)
-        in: body
-        name: body
+      - description: Логин (3–50 символов)
+        in: formData
+        name: login
         required: true
-        schema:
-          $ref: '#/definitions/serializer.RegisterRequest'
+        type: string
+      - description: Пароль (6–72 символа)
+        in: formData
+        name: password
+        required: true
+        type: string
       produces:
       - application/json
       responses:

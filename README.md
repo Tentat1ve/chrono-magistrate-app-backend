@@ -26,16 +26,16 @@
 | 2 | GET    | `/api/dignitarie_lists/feed`           | гость    | необязательные `id` и `next`: без `id` — первая услуга, `id` — по ID, `id`+`next=true` — следующая | 200: `id`, `name`, `description`, `image_url`, `video_url`, `start_date`, `end_date`, `likes_count`, `is_liked` (0/1), `is_creator` (0/1); 404 |
 | 3 | GET    | `/api/dignitarie_lists/draft`          | создатель| — (id не указывается)                                                               | 200: черновик пользователя (не более одного): `id`, `name`, `description`, `image_url`, `video_url`, `start_date`, `end_date`, `status`; 401; 404 |
 | 4 | POST   | `/api/dignitarie_lists`                | создатель| `multipart/form-data`: `name`, файлы `image` (image/*, до 10 МБ), `video` (video/*, до 50 МБ) | 201: черновик; файлы в MinIO под латинскими именами, в БД их url; создатель из токена; 401; 409 — черновик уже есть |
-| 5 | PUT    | `/api/dignitarie_lists/draft/publish`  | создатель| JSON: `description`, `start_date`, `end_date` (ГГГГ-ММ-ДД)                          | 200: опубликованная услуга (статус «опубликован», дата формирования); 401 для гостя; 404            |
+| 5 | PUT    | `/api/dignitarie_lists/draft/publish`  | создатель| Поля формы: `description`, `start_date`, `end_date` (ГГГГ-ММ-ДД)                          | 200: опубликованная услуга (статус «опубликован», дата формирования); 401 для гостя; 404            |
 | 6 | DELETE | `/api/dignitarie_lists/:id`            | создатель| —                                                                                   | 200: логическое удаление своей услуги; 401; 403 — чужая; 404                                          |
-| 7 | POST   | `/api/dignitarie_lists/:id/like`       | создатель| JSON: `liked` — 1 поставить лайк, 0 отменить                                        | 200: `dignitarie_list_id`, `is_liked`, `likes_count`; 401                                             |
+| 7 | POST   | `/api/dignitarie_lists/:id/like`       | создатель| Поля формы: `liked` — 1 поставить лайк, 0 отменить                                        | 200: `dignitarie_list_id`, `is_liked`, `likes_count`; 401                                             |
 
 ### Домен «пользователи» (`/api/users`)
 
 | № | Метод | URL                   | Доступ    | Тело запроса                                              | Ответ                                                                  |
 |---|-------|-----------------------|-----------|-----------------------------------------------------------|------------------------------------------------------------------------|
-| 8 | POST  | `/api/users/register` | гость     | JSON: `login` (3–50 символов), `password` (от 6 символов) | 201: `id`, `login`; 409 — логин занят                                  |
-| 9 | POST  | `/api/users/login`    | гость     | JSON: `login`, `password`                                 | 200: `access_token`, `token_type`, `expires_in`; 401 — неверные данные |
+| 8 | POST  | `/api/users/register` | гость     | Поля формы: `login` (3–50 символов), `password` (от 6 символов) | 201: `id`, `login`; 409 — логин занят                                  |
+| 9 | POST  | `/api/users/login`    | гость     | Поля формы: `login`, `password`                                 | 200: `access_token`, `token_type`, `expires_in`; 401 — неверные данные |
 | 10| POST  | `/api/users/logout`   | создатель | — (токен в заголовке)                                     | 200: токен добавлен в чёрный список Redis; 401                          |
 
 Лента работает и без параметров, потому что при переходе с панели вкладок идентификатор не указывается: возвращается первая опубликованная услуга. «Далее» — тот же метод ленты с параметрами `id` и `next=true`.
@@ -119,3 +119,13 @@ go run github.com/swaggo/swag/cmd/swag init -g cmd/dignitarie_lists/main.go
    go run ./cmd/dignitarie_lists
    ```
    API: http://localhost:8080/api/dignitarie_lists, Swagger: http://localhost:8080/swagger/index.html
+
+## Демонстрация в Postman
+
+[Исправления ЛР‑4 и скриншоты](docs/lab-4-changes.docx)
+· [Исправления ЛР‑2](https://github.com/Tentat1ve/chrono-magistrate-app-backend/blob/lab_2/docs/lab-2-changes.docx)
+· [Исправления ЛР‑3](https://github.com/Tentat1ve/chrono-magistrate-app-backend/blob/lab_3/docs/lab-3-changes.docx)
+
+Импортируйте `postman_collection.json`. Выполните запросы по порядку, выбрав файлы из `media/` для добавления. Вход сохраняет токен в переменную коллекции. Запрос гостя демонстрирует 401 без токена. Попытка удалить карточку другого создателя возвращает 403. После выхода последний запрос демонстрирует 401 с тем же отозванным токеном.
+
+Параметры регистрации, входа, публикации и лайка вводятся отдельными строками в **Body → x-www-form-urlencoded**. JWT передаётся через **Authorization → Bearer Token**.

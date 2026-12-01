@@ -166,7 +166,7 @@ const docTemplate = `{
                 ],
                 "description": "Заполняет необязательные поля черновика текущего пользователя и меняет статус на «опубликован». Для гостя — 401. Требует авторизации.",
                 "consumes": [
-                    "application/json"
+                    "application/x-www-form-urlencoded"
                 ],
                 "produces": [
                     "application/json"
@@ -177,13 +177,25 @@ const docTemplate = `{
                 "summary": "Публикация услуги",
                 "parameters": [
                     {
-                        "description": "Краткое описание и две даты по теме",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/serializer.PublishDignitarieListRequest"
-                        }
+                        "type": "string",
+                        "description": "Краткое описание",
+                        "name": "description",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Дата начала (ГГГГ-ММ-ДД)",
+                        "name": "start_date",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Дата окончания (ГГГГ-ММ-ДД)",
+                        "name": "end_date",
+                        "in": "formData",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -327,7 +339,7 @@ const docTemplate = `{
                 ],
                 "description": "Ставит (liked = 1) или отменяет (liked = 0) лайк текущего пользователя. Требует авторизации.",
                 "consumes": [
-                    "application/json"
+                    "application/x-www-form-urlencoded"
                 ],
                 "produces": [
                     "application/json"
@@ -345,13 +357,15 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "liked: 1 — поставить, 0 — отменить",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/serializer.LikeRequest"
-                        }
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "type": "integer",
+                        "description": "1 — поставить лайк, 0 — отменить",
+                        "name": "liked",
+                        "in": "formData",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -386,7 +400,7 @@ const docTemplate = `{
             "post": {
                 "description": "Проверяет логин и пароль и выдаёт JWT. Токен передаётся в заголовке Authorization: Bearer \u003cтокен\u003e. Доступна гостю.",
                 "consumes": [
-                    "application/json"
+                    "application/x-www-form-urlencoded"
                 ],
                 "produces": [
                     "application/json"
@@ -397,13 +411,18 @@ const docTemplate = `{
                 "summary": "Аутентификация",
                 "parameters": [
                     {
-                        "description": "Логин и пароль",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/serializer.LoginRequest"
-                        }
+                        "type": "string",
+                        "description": "Логин",
+                        "name": "login",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Пароль",
+                        "name": "password",
+                        "in": "formData",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -463,7 +482,7 @@ const docTemplate = `{
             "post": {
                 "description": "Создаёт пользователя; пароль хранится в виде bcrypt-хеша и в ответе не возвращается. Доступна гостю.",
                 "consumes": [
-                    "application/json"
+                    "application/x-www-form-urlencoded"
                 ],
                 "produces": [
                     "application/json"
@@ -474,13 +493,18 @@ const docTemplate = `{
                 "summary": "Регистрация",
                 "parameters": [
                     {
-                        "description": "Логин (3–50 символов) и пароль (от 6 символов)",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/serializer.RegisterRequest"
-                        }
+                        "type": "string",
+                        "description": "Логин (3–50 символов)",
+                        "name": "login",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Пароль (6–72 символа)",
+                        "name": "password",
+                        "in": "formData",
+                        "required": true
                     }
                 ],
                 "responses": {
@@ -620,21 +644,6 @@ const docTemplate = `{
                 }
             }
         },
-        "serializer.LikeRequest": {
-            "type": "object",
-            "required": [
-                "liked"
-            ],
-            "properties": {
-                "liked": {
-                    "type": "integer",
-                    "enum": [
-                        0,
-                        1
-                    ]
-                }
-            }
-        },
         "serializer.LikeResponse": {
             "type": "object",
             "properties": {
@@ -646,21 +655,6 @@ const docTemplate = `{
                 },
                 "likes_count": {
                     "type": "integer"
-                }
-            }
-        },
-        "serializer.LoginRequest": {
-            "type": "object",
-            "required": [
-                "login",
-                "password"
-            ],
-            "properties": {
-                "login": {
-                    "type": "string"
-                },
-                "password": {
-                    "type": "string"
                 }
             }
         },
@@ -678,44 +672,6 @@ const docTemplate = `{
                 "token_type": {
                     "type": "string",
                     "example": "Bearer"
-                }
-            }
-        },
-        "serializer.PublishDignitarieListRequest": {
-            "type": "object",
-            "required": [
-                "description",
-                "end_date",
-                "start_date"
-            ],
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "end_date": {
-                    "type": "string"
-                },
-                "start_date": {
-                    "type": "string"
-                }
-            }
-        },
-        "serializer.RegisterRequest": {
-            "type": "object",
-            "required": [
-                "login",
-                "password"
-            ],
-            "properties": {
-                "login": {
-                    "type": "string",
-                    "maxLength": 50,
-                    "minLength": 3
-                },
-                "password": {
-                    "type": "string",
-                    "maxLength": 72,
-                    "minLength": 6
                 }
             }
         },
