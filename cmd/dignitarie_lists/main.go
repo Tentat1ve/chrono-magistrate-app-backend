@@ -21,7 +21,7 @@ func main() {
 		logrus.Fatalf("ошибка подключения к БД: %v", err)
 	}
 
-	h := handler.NewHandler(repo, cfg.MinioPublicURL)
+	h := handler.NewHandler(repo)
 	app := pkg.NewApp(cfg, gin.Default(), h)
 	app.RunApp()
 

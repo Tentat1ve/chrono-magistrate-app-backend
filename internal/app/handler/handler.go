@@ -22,14 +22,12 @@ const currentUserID uint = 1
 
 type Handler struct {
 	Repository *repository.Repository
-	minioURL   string
 	httpClient *http.Client
 }
 
-func NewHandler(r *repository.Repository, minioURL string) *Handler {
+func NewHandler(r *repository.Repository) *Handler {
 	return &Handler{
 		Repository: r,
-		minioURL:   minioURL,
 		httpClient: &http.Client{Timeout: 700 * time.Millisecond},
 	}
 }

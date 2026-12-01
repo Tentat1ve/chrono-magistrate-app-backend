@@ -14,17 +14,17 @@
         {{ if .error }}<p class="form-error">{{ .error }}</p>{{ end }}
 
         {{ if not .draft }}
-        <!-- Шаг 1: черновика нет. Форма без multipart — на сервер уходят только имена файлов -->
+        <!-- Выбор файлов остаётся в браузере, форма передаёт название -->
         <form class="draft-form" action="/dignitarie_lists/draft" method="POST">
             <section class="draft-form__section">
                 <h2 class="draft-form__section-title">Фото и видео</h2>
                 <label class="field">
                     <span class="field__label">Фото</span>
-                    <input class="field__input" type="file" name="image" accept="image/*">
+                    <input class="field__input" type="file" accept="image/*">
                 </label>
                 <label class="field">
                     <span class="field__label">Видео</span>
-                    <input class="field__input" type="file" name="video" accept="video/*">
+                    <input class="field__input" type="file" accept="video/*">
                 </label>
             </section>
 

@@ -59,12 +59,10 @@ func (r *Repository) GetDraftDignitarieList(creatorID uint) (ds.DignitarieList, 
 	return dignitarieList, wrapNotFound(err)
 }
 
-// CreateDraftDignitarieList — кнопка «Далее»: создание черновика с названием, url фото и видео (ORM)
-func (r *Repository) CreateDraftDignitarieList(creatorID uint, name, imageURL, videoURL string) error {
+// CreateDraftDignitarieList сохраняет название, выбранное на первом шаге.
+func (r *Repository) CreateDraftDignitarieList(creatorID uint, name string) error {
 	dignitarieList := ds.DignitarieList{
 		Name:      name,
-		ImageURL:  imageURL,
-		VideoURL:  videoURL,
 		Status:    ds.StatusDraft,
 		CreatorID: creatorID,
 	}
@@ -89,38 +87,40 @@ func (r *Repository) PublishDignitarieList(creatorID uint, description string, s
 	}).Error
 }
 
-// DeleteDignitarieList — логическое удаление услуги: SQL-запрос UPDATE без ORM,
-// результат читается через курсор (sql.Rows)
+// DeleteDignitarieList меняет статус строки, на которую указывает курсор PostgreSQL.
 func (r *Repository) DeleteDignitarieList(ctx context.Context, id uint) error {
 	sqlDB, err := r.db.DB()
 	if err != nil {
 		return err
 	}
 
-	rows, err := sqlDB.QueryContext(ctx,
-		"UPDATE dignitarie_lists SET status = $1 WHERE id = $2 AND status <> $1 RETURNING id",
-		ds.StatusDeleted, id)
+	tx, err := sqlDB.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
-	defer rows.Close()
+	defer tx.Rollback()
 
-	// курсор: перебираем строки, изменённые запросом
-	deleted := 0
-	for rows.Next() {
-		var deletedID uint
-		if err := rows.Scan(&deletedID); err != nil {
-			return err
-		}
-		deleted++
-	}
-	if err := rows.Err(); err != nil {
+	// FOR UPDATE защищает выбранную запись до смены статуса и завершения транзакции.
+	_, err = tx.ExecContext(ctx, `DECLARE deletion_cursor NO SCROLL CURSOR FOR
+		SELECT id FROM dignitarie_lists WHERE id = $1 AND status <> $2 FOR UPDATE`,
+		id, ds.StatusDeleted)
+	if err != nil {
 		return err
 	}
-	if deleted == 0 {
+	var selectedID uint
+	err = tx.QueryRowContext(ctx, "FETCH NEXT FROM deletion_cursor").Scan(&selectedID)
+	if errors.Is(err, sql.ErrNoRows) {
 		return fmt.Errorf("услуга id=%d: %w", id, ErrNotFound)
 	}
-	return nil
+	if err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx,
+		"UPDATE dignitarie_lists SET status = $1 WHERE CURRENT OF deletion_cursor", ds.StatusDeleted)
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 func wrapNotFound(err error) error {

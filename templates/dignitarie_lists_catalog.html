@@ -17,6 +17,9 @@
             <button class="button button--primary search__button" type="submit">Найти</button>
         </form>
 
+        {{ if .error }}
+        <p class="form-error" role="alert">{{ .error }}</p>
+        {{ else }}
         <div class="tiles">
             {{ range .dignitarieLists }}
             <article class="tile">
@@ -39,6 +42,7 @@
             <p class="tiles__empty">Сановники не найдены</p>
             {{ end }}
         </div>
+        {{ end }}
     </main>
     {{ template "tabbar" "catalog" }}
 </div>

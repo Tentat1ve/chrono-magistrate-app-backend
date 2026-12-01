@@ -3,7 +3,6 @@ package handler
 import (
 	"errors"
 	"net/http"
-	"path"
 	"strconv"
 	"strings"
 	"time"
@@ -72,7 +71,10 @@ func (h *Handler) GetDignitarieListCatalog(ctx *gin.Context) {
 	dignitarieLists, err := h.Repository.GetDignitarieLists(onDate)
 	if err != nil {
 		logrus.Error(err)
-		ctx.Redirect(http.StatusSeeOther, catalogURL)
+		ctx.HTML(http.StatusServiceUnavailable, "dignitarie_lists_catalog.html", gin.H{
+			"error": "Каталог временно недоступен. Попробуйте обновить страницу.",
+			"date":  dateQuery,
+		})
 		return
 	}
 
@@ -149,8 +151,7 @@ func (h *Handler) renderDraft(ctx *gin.Context, formError string) {
 }
 
 // CreateDignitarieListDraft — кнопка «Далее»: POST /dignitarie_lists/draft.
-// Файлы на сервер не передаются: форма отправляет только имена файлов,
-// из которых формируются (неверные) url в Minio.
+// Выбранные в форме файлы остаются в браузере.
 func (h *Handler) CreateDignitarieListDraft(ctx *gin.Context) {
 	if _, err := h.Repository.GetDraftDignitarieList(currentUserID); err == nil {
 		ctx.Redirect(http.StatusSeeOther, "/dignitarie_lists/draft")
@@ -163,21 +164,10 @@ func (h *Handler) CreateDignitarieListDraft(ctx *gin.Context) {
 		return
 	}
 
-	imageURL := h.uploadedFileURL(ctx.PostForm("image"))
-	videoURL := h.uploadedFileURL(ctx.PostForm("video"))
-
-	if err := h.Repository.CreateDraftDignitarieList(currentUserID, name, imageURL, videoURL); err != nil {
+	if err := h.Repository.CreateDraftDignitarieList(currentUserID, name); err != nil {
 		logrus.Error(err)
 	}
 	ctx.Redirect(http.StatusSeeOther, "/dignitarie_lists/draft")
-}
-
-func (h *Handler) uploadedFileURL(fileName string) string {
-	fileName = path.Base(strings.ReplaceAll(fileName, "\\", "/"))
-	if fileName == "" || fileName == "." || fileName == "/" {
-		return ""
-	}
-	return h.minioURL + "/" + fileName
 }
 
 // PublishDignitarieListDraft — кнопка «Опубликовать»: POST /dignitarie_lists/draft/publish
