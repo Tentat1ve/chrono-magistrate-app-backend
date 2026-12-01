@@ -1,11 +1,85 @@
 basePath: /api
 definitions:
+  handler.AddMentionBody:
+    properties:
+      dignitary_id:
+        type: integer
+    required:
+    - dignitary_id
+    type: object
+  handler.DatingMention:
+    properties:
+      dignitary:
+        $ref: '#/definitions/serializer.DignitarieListItemJSON'
+      year_offset:
+        type: integer
+    type: object
+  handler.EditEventDatingBody:
+    properties:
+      chronicle:
+        type: string
+      event_name:
+        type: string
+    type: object
   handler.EventDatingCart:
     properties:
       count:
         type: integer
       event_dating_id:
         type: integer
+    type: object
+  handler.EventDatingID:
+    properties:
+      id:
+        type: integer
+    type: object
+  handler.EventDatingJSON:
+    properties:
+      chronicle:
+        type: string
+      created_at:
+        type: string
+      creator_login:
+        type: string
+      dignitaries:
+        items:
+          $ref: '#/definitions/handler.DatingMention'
+        type: array
+      earliest_year:
+        type: integer
+      event_name:
+        type: string
+      id:
+        type: integer
+      latest_year:
+        type: integer
+      moderator_login:
+        type: string
+      reviewed_at:
+        type: string
+      status:
+        type: string
+      submitted_at:
+        type: string
+    type: object
+  handler.MentionOffsetBody:
+    properties:
+      year_offset:
+        maximum: 100
+        minimum: -100
+        type: integer
+    required:
+    - year_offset
+    type: object
+  handler.ReviewEventDatingBody:
+    properties:
+      status:
+        enum:
+        - approved
+        - rejected
+        type: string
+    required:
+    - status
     type: object
   serializer.DeleteResponse:
     properties:
@@ -100,6 +174,10 @@ definitions:
         description: время жизни токена, секунды
         example: 3600
         type: integer
+      login:
+        type: string
+      role:
+        type: string
       token_type:
         example: Bearer
         type: string
@@ -389,6 +467,222 @@ paths:
       summary: Лента
       tags:
       - Услуги
+  /dignitary_mentions:
+    post:
+      consumes:
+      - application/json
+      operationId: addDignitaryMention
+      parameters:
+      - description: Запись сановника
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.AddMentionBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.EventDatingID'
+      security:
+      - ApiKeyAuth: []
+      summary: Добавить сановника в черновик датировки
+      tags:
+      - EventDatings
+  /event_datings:
+    get:
+      operationId: listEventDatings
+      parameters:
+      - description: От даты включительно (ГГГГ-ММ-ДД)
+        in: query
+        name: from
+        type: string
+      - description: До даты включительно (ГГГГ-ММ-ДД)
+        in: query
+        name: to
+        type: string
+      - description: Статус
+        enum:
+        - submitted
+        - approved
+        - rejected
+        in: query
+        name: status
+        type: string
+      - description: Смещение пользователя от UTC в минутах
+        in: query
+        name: tz_offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handler.EventDatingJSON'
+            type: array
+      security:
+      - ApiKeyAuth: []
+      summary: Список сформированных датировок
+      tags:
+      - EventDatings
+  /event_datings/{id}:
+    delete:
+      operationId: deleteEventDating
+      parameters:
+      - description: ID датировки
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      security:
+      - ApiKeyAuth: []
+      summary: Удалить черновик датировки
+      tags:
+      - EventDatings
+    get:
+      operationId: getEventDating
+      parameters:
+      - description: ID датировки
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.EventDatingJSON'
+      security:
+      - ApiKeyAuth: []
+      summary: Открыть датировку по идентификатору
+      tags:
+      - EventDatings
+    put:
+      consumes:
+      - application/json
+      operationId: editEventDating
+      parameters:
+      - description: ID датировки
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Название и источник
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.EditEventDatingBody'
+      responses:
+        "204":
+          description: No Content
+      security:
+      - ApiKeyAuth: []
+      summary: Сохранить название события и хронику
+      tags:
+      - EventDatings
+  /event_datings/{id}/dignitary_mentions/{dignitary_id}:
+    delete:
+      operationId: deleteDignitaryMention
+      parameters:
+      - description: ID датировки
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ID сановника
+        in: path
+        name: dignitary_id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      security:
+      - ApiKeyAuth: []
+      summary: Убрать сановника из черновика
+      tags:
+      - EventDatings
+    put:
+      consumes:
+      - application/json
+      operationId: editDignitaryMention
+      parameters:
+      - description: ID датировки
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: ID сановника
+        in: path
+        name: dignitary_id
+        required: true
+        type: integer
+      - description: Смещение в годах
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.MentionOffsetBody'
+      responses:
+        "204":
+          description: No Content
+      security:
+      - ApiKeyAuth: []
+      summary: Указать смещение года упоминания
+      tags:
+      - EventDatings
+  /event_datings/{id}/review:
+    put:
+      consumes:
+      - application/json
+      operationId: reviewEventDating
+      parameters:
+      - description: ID датировки
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Решение модератора
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/handler.ReviewEventDatingBody'
+      responses:
+        "204":
+          description: No Content
+      security:
+      - ApiKeyAuth: []
+      summary: Завершить или отклонить датировку
+      tags:
+      - EventDatings
+  /event_datings/{id}/submit:
+    put:
+      operationId: submitEventDating
+      parameters:
+      - description: ID датировки
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "204":
+          description: No Content
+      security:
+      - ApiKeyAuth: []
+      summary: Сформировать датировку и рассчитать диапазон лет
+      tags:
+      - EventDatings
   /event_datings/cart:
     get:
       produces:

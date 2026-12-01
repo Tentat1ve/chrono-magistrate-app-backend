@@ -23,6 +23,8 @@ func main() {
 		&ds.User{},
 		&ds.DignitarieList{},
 		&ds.DignitarieListLike{},
+		&ds.EventDating{},
+		&ds.DignitaryMention{},
 	)
 	if err != nil {
 		logrus.Fatalf("ошибка миграции: %v", err)

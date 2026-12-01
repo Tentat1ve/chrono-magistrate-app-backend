@@ -402,6 +402,104 @@ const docTemplate = `{
                 }
             }
         },
+        "/dignitary_mentions": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "EventDatings"
+                ],
+                "summary": "Добавить сановника в черновик датировки",
+                "operationId": "addDignitaryMention",
+                "parameters": [
+                    {
+                        "description": "Запись сановника",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.AddMentionBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.EventDatingID"
+                        }
+                    }
+                }
+            }
+        },
+        "/event_datings": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "EventDatings"
+                ],
+                "summary": "Список сформированных датировок",
+                "operationId": "listEventDatings",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "От даты включительно (ГГГГ-ММ-ДД)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "До даты включительно (ГГГГ-ММ-ДД)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "submitted",
+                            "approved",
+                            "rejected"
+                        ],
+                        "type": "string",
+                        "description": "Статус",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Смещение пользователя от UTC в минутах",
+                        "name": "tz_offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/handler.EventDatingJSON"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/event_datings/cart": {
             "get": {
                 "produces": [
@@ -417,6 +515,252 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/handler.EventDatingCart"
                         }
+                    }
+                }
+            }
+        },
+        "/event_datings/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "EventDatings"
+                ],
+                "summary": "Открыть датировку по идентификатору",
+                "operationId": "getEventDating",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID датировки",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.EventDatingJSON"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "EventDatings"
+                ],
+                "summary": "Сохранить название события и хронику",
+                "operationId": "editEventDating",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID датировки",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Название и источник",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.EditEventDatingBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "tags": [
+                    "EventDatings"
+                ],
+                "summary": "Удалить черновик датировки",
+                "operationId": "deleteEventDating",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID датировки",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/event_datings/{id}/dignitary_mentions/{dignitary_id}": {
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "EventDatings"
+                ],
+                "summary": "Указать смещение года упоминания",
+                "operationId": "editDignitaryMention",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID датировки",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID сановника",
+                        "name": "dignitary_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Смещение в годах",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.MentionOffsetBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "tags": [
+                    "EventDatings"
+                ],
+                "summary": "Убрать сановника из черновика",
+                "operationId": "deleteDignitaryMention",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID датировки",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "ID сановника",
+                        "name": "dignitary_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/event_datings/{id}/review": {
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "EventDatings"
+                ],
+                "summary": "Завершить или отклонить датировку",
+                "operationId": "reviewEventDating",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID датировки",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Решение модератора",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handler.ReviewEventDatingBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
+                    }
+                }
+            }
+        },
+        "/event_datings/{id}/submit": {
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "tags": [
+                    "EventDatings"
+                ],
+                "summary": "Сформировать датировку и рассчитать диапазон лет",
+                "operationId": "submitEventDating",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "ID датировки",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No Content"
                     }
                 }
             }
@@ -556,6 +900,39 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "handler.AddMentionBody": {
+            "type": "object",
+            "required": [
+                "dignitary_id"
+            ],
+            "properties": {
+                "dignitary_id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "handler.DatingMention": {
+            "type": "object",
+            "properties": {
+                "dignitary": {
+                    "$ref": "#/definitions/serializer.DignitarieListItemJSON"
+                },
+                "year_offset": {
+                    "type": "integer"
+                }
+            }
+        },
+        "handler.EditEventDatingBody": {
+            "type": "object",
+            "properties": {
+                "chronicle": {
+                    "type": "string"
+                },
+                "event_name": {
+                    "type": "string"
+                }
+            }
+        },
         "handler.EventDatingCart": {
             "type": "object",
             "properties": {
@@ -564,6 +941,86 @@ const docTemplate = `{
                 },
                 "event_dating_id": {
                     "type": "integer"
+                }
+            }
+        },
+        "handler.EventDatingID": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "integer"
+                }
+            }
+        },
+        "handler.EventDatingJSON": {
+            "type": "object",
+            "properties": {
+                "chronicle": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "creator_login": {
+                    "type": "string"
+                },
+                "dignitaries": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/handler.DatingMention"
+                    }
+                },
+                "earliest_year": {
+                    "type": "integer"
+                },
+                "event_name": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "latest_year": {
+                    "type": "integer"
+                },
+                "moderator_login": {
+                    "type": "string"
+                },
+                "reviewed_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "submitted_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "handler.MentionOffsetBody": {
+            "type": "object",
+            "required": [
+                "year_offset"
+            ],
+            "properties": {
+                "year_offset": {
+                    "type": "integer",
+                    "maximum": 100,
+                    "minimum": -100
+                }
+            }
+        },
+        "handler.ReviewEventDatingBody": {
+            "type": "object",
+            "required": [
+                "status"
+            ],
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "approved",
+                        "rejected"
+                    ]
                 }
             }
         },
@@ -707,6 +1164,12 @@ const docTemplate = `{
                     "description": "время жизни токена, секунды",
                     "type": "integer",
                     "example": 3600
+                },
+                "login": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
                 },
                 "token_type": {
                     "type": "string",

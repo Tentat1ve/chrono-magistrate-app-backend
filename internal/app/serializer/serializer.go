@@ -150,6 +150,8 @@ func UserToJSON(u ds.User) UserJSON {
 
 // LoginResponse — ответ аутентификации: токен для заголовка Authorization
 type LoginResponse struct {
+	Login       string `json:"login"`
+	Role        string `json:"role"`
 	AccessToken string `json:"access_token"`
 	TokenType   string `json:"token_type" example:"Bearer"`
 	ExpiresIn   int    `json:"expires_in" example:"3600"` // время жизни токена, секунды

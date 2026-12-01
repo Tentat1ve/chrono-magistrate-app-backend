@@ -87,6 +87,8 @@ func (h *Handler) LoginUser(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, serializer.LoginResponse{
+		Login:       user.Login,
+		Role:        user.Role,
 		AccessToken: token,
 		TokenType:   "Bearer",
 		ExpiresIn:   int(h.JWT.ExpiresIn.Seconds()),

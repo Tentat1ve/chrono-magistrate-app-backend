@@ -26,7 +26,7 @@ func NewHandler(r *repository.Repository, redisClient *redis.Client, jwtConfig c
 // Чтение (список, лента) и вход доступны гостю, методы создателя требуют токен.
 func (h *Handler) RegisterHandler(router *gin.Engine) {
 	api := router.Group("/api")
-	api.GET("/event_datings/cart", h.WithOptionalAuth, h.GetEventDatingCart)
+	h.registerEventDatings(api)
 
 	// Домен «услуги» — 7 методов
 	dignitarieLists := api.Group("/dignitarie_lists")

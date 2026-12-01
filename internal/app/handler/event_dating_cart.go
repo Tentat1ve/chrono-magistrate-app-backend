@@ -21,5 +21,14 @@ type EventDatingCart struct {
 // @Success 200 {object} EventDatingCart
 // @Router /event_datings/cart [get]
 func (h *Handler) GetEventDatingCart(ctx *gin.Context) {
-	ctx.JSON(http.StatusOK, EventDatingCart{})
+	var cart EventDatingCart
+	if id := currentUserID(ctx); id != 0 {
+		var err error
+		cart.EventDatingID, cart.Count, err = h.Repository.EventDatingCart(ctx.Request.Context(), id)
+		if err != nil {
+			h.internalError(ctx, err)
+			return
+		}
+	}
+	ctx.JSON(http.StatusOK, cart)
 }
