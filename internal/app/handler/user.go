@@ -16,7 +16,7 @@ import (
 // RegisterUser — POST /api/users/register
 func (h *Handler) RegisterUser(ctx *gin.Context) {
 	var req serializer.RegisterRequest
-	if err := ctx.ShouldBindJSON(&req); err != nil {
+	if err := ctx.ShouldBind(&req); err != nil {
 		h.errorJSON(ctx, http.StatusBadRequest, "укажите login (3–50 символов) и password (от 6 символов)")
 		return
 	}
@@ -44,7 +44,7 @@ func (h *Handler) RegisterUser(ctx *gin.Context) {
 // Заглушка до ЛР4: проверяет логин и пароль, но сессию/токен не выдаёт.
 func (h *Handler) LoginUser(ctx *gin.Context) {
 	var req serializer.LoginRequest
-	if err := ctx.ShouldBindJSON(&req); err != nil {
+	if err := ctx.ShouldBind(&req); err != nil {
 		h.errorJSON(ctx, http.StatusBadRequest, "укажите login и password")
 		return
 	}

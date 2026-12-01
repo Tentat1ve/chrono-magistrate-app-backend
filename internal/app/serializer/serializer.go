@@ -56,14 +56,14 @@ type DignitarieListJSON struct {
 
 // PublishDignitarieListRequest — тело PUT публикации черновика; даты в формате ГГГГ-ММ-ДД
 type PublishDignitarieListRequest struct {
-	Description string `json:"description" binding:"required"`
-	StartDate   string `json:"start_date" binding:"required"`
-	EndDate     string `json:"end_date" binding:"required"`
+	Description string `json:"description" form:"description" binding:"required"`
+	StartDate   string `json:"start_date" form:"start_date" binding:"required"`
+	EndDate     string `json:"end_date" form:"end_date" binding:"required"`
 }
 
 // LikeRequest — тело POST лайка: 1 ставит лайк, 0 отменяет
 type LikeRequest struct {
-	Liked *int `json:"liked" binding:"required,oneof=0 1"`
+	Liked *int `json:"liked" form:"liked" binding:"required,oneof=0 1"`
 }
 
 // LikeResponse — ответ на лайк
@@ -132,14 +132,14 @@ type UserJSON struct {
 
 // RegisterRequest — тело POST регистрации
 type RegisterRequest struct {
-	Login    string `json:"login" binding:"required,min=3,max=50"`
-	Password string `json:"password" binding:"required,min=6,max=72"`
+	Login    string `json:"login" form:"login" binding:"required,min=3,max=50"`
+	Password string `json:"password" form:"password" binding:"required,min=6,max=72"`
 }
 
 // LoginRequest — тело POST аутентификации
 type LoginRequest struct {
-	Login    string `json:"login" binding:"required"`
-	Password string `json:"password" binding:"required"`
+	Login    string `json:"login" form:"login" binding:"required"`
+	Password string `json:"password" form:"password" binding:"required"`
 }
 
 func UserToJSON(u ds.User) UserJSON {

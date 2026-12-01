@@ -1,126 +1,463 @@
 {
   "info": {
     "name": "Сановники — ЛР3",
-    "description": "Запросы веб-сервиса «Определение года события по упоминанию сановников». В запросе «Добавление» выберите файлы image и video.",
+    "description": "10 запросов, по одному на каждый маршрут. Параметры GET вводятся во вкладке Params, поля остальных запросов — во вкладке Body. Для добавления выберите image и video из папки media.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/api" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "createdId",
+      "value": ""
+    },
+    {
+      "key": "demoLogin",
+      "value": ""
+    }
   ],
   "item": [
     {
-      "name": "1. Список с фильтром по дате",
+      "name": "01. Список с фильтром по дате",
       "request": {
         "method": "GET",
         "url": {
           "raw": "{{baseUrl}}/dignitarie_lists?date=1570-01-01",
-          "host": ["{{baseUrl}}"],
-          "path": ["dignitarie_lists"],
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists"
+          ],
           "query": [
-            { "key": "date", "value": "1570-01-01" }
+            {
+              "key": "date",
+              "value": "1570-01-01"
+            }
           ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
         }
-      }
+      ]
     },
     {
-      "name": "2. Добавление (черновик) с изображением и видео",
+      "name": "02. Черновик текущего пользователя",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/draft",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "draft"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Публикация черновика",
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "description",
+              "value": "Князь, будущий руководитель Второго ополчения. В 1610–1611 годах воевода Зарайска.",
+              "type": "text"
+            },
+            {
+              "key": "start_date",
+              "value": "1610-01-01",
+              "type": "text"
+            },
+            {
+              "key": "end_date",
+              "value": "1611-12-31",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/draft/publish",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "draft",
+            "publish"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Добавление (черновик) с изображением и видео",
       "request": {
         "method": "POST",
         "body": {
           "mode": "formdata",
           "formdata": [
-            { "key": "name", "value": "Дмитрий Михайлович Пожарский", "type": "text" },
-            { "key": "image", "type": "file", "src": [] },
-            { "key": "video", "type": "file", "src": [] }
+            {
+              "key": "name",
+              "value": "Дмитрий Михайлович Пожарский",
+              "type": "text"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": []
+            },
+            {
+              "key": "video",
+              "type": "file",
+              "src": []
+            }
           ]
         },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists"] }
-      }
-    },
-    {
-      "name": "3. Черновик текущего пользователя",
-      "request": {
-        "method": "GET",
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/draft", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "draft"] }
-      }
-    },
-    {
-      "name": "4. Публикация черновика",
-      "request": {
-        "method": "PUT",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"description\": \"Князь, будущий руководитель Второго ополчения. В 1610–1611 годах воевода Зарайска.\",\n  \"start_date\": \"1610-01-01\",\n  \"end_date\": \"1611-12-31\"\n}"
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists"
+          ]
         },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/draft/publish", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "draft", "publish"] }
-      }
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('createdId', String(pm.response.json().id));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "5. Лента без id",
-      "request": {
-        "method": "GET",
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/feed", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "feed"] }
-      }
-    },
-    {
-      "name": "6. Лента: следующая после id (?next=true)",
+      "name": "05. Лента без id",
       "request": {
         "method": "GET",
         "url": {
-          "raw": "{{baseUrl}}/dignitarie_lists/feed?id=1&next=true",
-          "host": ["{{baseUrl}}"],
-          "path": ["dignitarie_lists", "feed"],
+          "raw": "{{baseUrl}}/dignitarie_lists/feed",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "feed"
+          ],
           "query": [
-            { "key": "id", "value": "1" },
-            { "key": "next", "value": "true" }
+            {
+              "key": "id",
+              "value": "1",
+              "disabled": true,
+              "description": "Включите, чтобы выбрать сановника"
+            },
+            {
+              "key": "next",
+              "value": "true",
+              "disabled": true,
+              "description": "Включите вместе с id для перехода к следующему"
+            }
           ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
         }
-      }
+      ]
     },
     {
-      "name": "7. Лайк",
+      "name": "06. Лайк",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"liked\": 1\n}" },
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/4/like", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "4", "like"] }
-      }
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "liked",
+              "value": "1",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/4/like",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "4",
+            "like"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "8. Удаление",
+      "name": "07. Удаление",
       "request": {
         "method": "DELETE",
-        "url": { "raw": "{{baseUrl}}/dignitarie_lists/6", "host": ["{{baseUrl}}"], "path": ["dignitarie_lists", "6"] }
-      }
-    },
-    {
-      "name": "9. Регистрация пользователя",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"login\": \"new_user\",\n  \"password\": \"secret123\"\n}"
+        "url": {
+          "raw": "{{baseUrl}}/dignitarie_lists/{{createdId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dignitarie_lists",
+            "{{createdId}}"
+          ]
         },
-        "url": { "raw": "{{baseUrl}}/users/register", "host": ["{{baseUrl}}"], "path": ["users", "register"] }
-      }
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "10. Аутентификация (заглушка)",
+      "name": "08. Регистрация пользователя",
       "request": {
         "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": { "mode": "raw", "raw": "{\n  \"login\": \"new_user\",\n  \"password\": \"secret123\"\n}" },
-        "url": { "raw": "{{baseUrl}}/users/login", "host": ["{{baseUrl}}"], "path": ["users", "login"] }
-      }
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "login",
+              "value": "{{demoLogin}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "secret123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "register"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('demoLogin', 'labdemo_' + Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "11. Деавторизация (заглушка)",
+      "name": "09. Аутентификация (заглушка)",
       "request": {
         "method": "POST",
-        "url": { "raw": "{{baseUrl}}/users/logout", "host": ["{{baseUrl}}"], "path": ["users", "logout"] }
-      }
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "login",
+              "value": "{{demoLogin}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "secret123",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Деавторизация (заглушка)",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/users/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "logout"
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }

@@ -205,7 +205,7 @@ func (h *Handler) PublishDignitarieListDraft(ctx *gin.Context) {
 	}
 
 	var req serializer.PublishDignitarieListRequest
-	if err := ctx.ShouldBindJSON(&req); err != nil {
+	if err := ctx.ShouldBind(&req); err != nil {
 		h.errorJSON(ctx, http.StatusBadRequest, "заполните description, start_date и end_date")
 		return
 	}
@@ -270,7 +270,7 @@ func (h *Handler) LikeDignitarieList(ctx *gin.Context) {
 	}
 
 	var req serializer.LikeRequest
-	if err := ctx.ShouldBindJSON(&req); err != nil {
+	if err := ctx.ShouldBind(&req); err != nil {
 		h.errorJSON(ctx, http.StatusBadRequest, "поле liked должно быть 0 или 1")
 		return
 	}
