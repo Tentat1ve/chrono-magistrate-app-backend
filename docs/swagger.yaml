@@ -1,5 +1,12 @@
 basePath: /api
 definitions:
+  handler.EventDatingCart:
+    properties:
+      count:
+        type: integer
+      event_dating_id:
+        type: integer
+    type: object
   serializer.DeleteResponse:
     properties:
       deleted_id:
@@ -33,6 +40,8 @@ definitions:
     type: object
   serializer.DignitarieListItemJSON:
     properties:
+      clip_description:
+        type: string
       end_date:
         type: string
       id:
@@ -158,6 +167,10 @@ paths:
         in: formData
         name: name
         required: true
+        type: string
+      - description: Описание изображения на английском, 50–100 символов
+        in: formData
+        name: clip_description
         type: string
       - description: Изображение (image/*, до 10 МБ)
         in: formData
@@ -376,6 +389,18 @@ paths:
       summary: Лента
       tags:
       - Услуги
+  /event_datings/cart:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/handler.EventDatingCart'
+      summary: Индикатор черновика датировки
+      tags:
+      - Датировки событий
   /users/login:
     post:
       consumes:

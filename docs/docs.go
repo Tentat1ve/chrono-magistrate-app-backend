@@ -78,6 +78,12 @@ const docTemplate = `{
                         "required": true
                     },
                     {
+                        "type": "string",
+                        "description": "Описание изображения на английском, 50–100 символов",
+                        "name": "clip_description",
+                        "in": "formData"
+                    },
+                    {
                         "type": "file",
                         "description": "Изображение (image/*, до 10 МБ)",
                         "name": "image",
@@ -396,6 +402,25 @@ const docTemplate = `{
                 }
             }
         },
+        "/event_datings/cart": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Датировки событий"
+                ],
+                "summary": "Индикатор черновика датировки",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/handler.EventDatingCart"
+                        }
+                    }
+                }
+            }
+        },
         "/users/login": {
             "post": {
                 "description": "Проверяет логин и пароль и выдаёт JWT. Токен передаётся в заголовке Authorization: Bearer \u003cтокен\u003e. Доступна гостю.",
@@ -531,6 +556,17 @@ const docTemplate = `{
         }
     },
     "definitions": {
+        "handler.EventDatingCart": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "event_dating_id": {
+                    "type": "integer"
+                }
+            }
+        },
         "serializer.DeleteResponse": {
             "type": "object",
             "properties": {
@@ -581,6 +617,9 @@ const docTemplate = `{
         "serializer.DignitarieListItemJSON": {
             "type": "object",
             "properties": {
+                "clip_description": {
+                    "type": "string"
+                },
                 "end_date": {
                     "type": "string"
                 },

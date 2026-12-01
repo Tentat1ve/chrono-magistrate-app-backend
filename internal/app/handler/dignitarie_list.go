@@ -129,6 +129,7 @@ func (h *Handler) GetDignitarieListDraft(ctx *gin.Context) {
 // @Produce      json
 // @Security     ApiKeyAuth
 // @Param        name   formData  string  true  "Наименование"
+// @Param        clip_description formData string false "Описание изображения на английском, 50–100 символов"
 // @Param        image  formData  file    true  "Изображение (image/*, до 10 МБ)"
 // @Param        video  formData  file    true  "Короткое видео (video/*, до 50 МБ)"
 // @Success      201    {object}  serializer.DignitarieListJSON
@@ -142,6 +143,11 @@ func (h *Handler) CreateDignitarieList(ctx *gin.Context) {
 	name := strings.TrimSpace(ctx.PostForm("name"))
 	if name == "" || !utf8.ValidString(name) || utf8.RuneCountInString(name) > 255 {
 		h.errorJSON(ctx, http.StatusBadRequest, "укажите name в UTF-8 (до 255 символов)")
+		return
+	}
+	clipDescription := strings.TrimSpace(ctx.PostForm("clip_description"))
+	if clipDescription != "" && !clipCaptionPattern.MatchString(clipDescription) {
+		h.errorJSON(ctx, http.StatusBadRequest, "clip_description: укажите 50–100 символов на английском")
 		return
 	}
 	image, ok := h.formFile(ctx, "image", "image/", maxImageSize)
@@ -170,7 +176,7 @@ func (h *Handler) CreateDignitarieList(ctx *gin.Context) {
 		return
 	}
 
-	dignitarieList := ds.DignitarieList{Name: name, ImageURL: imageURL, VideoURL: videoURL, CreatorID: userID}
+	dignitarieList := ds.DignitarieList{Name: name, ImageURL: imageURL, VideoURL: videoURL, CreatorID: userID, ClipDescription: clipDescription}
 	if err := h.Repository.CreateDraftDignitarieList(&dignitarieList); err != nil {
 		h.Repository.RemoveFile(ctx, imageURL)
 		h.Repository.RemoveFile(ctx, videoURL)

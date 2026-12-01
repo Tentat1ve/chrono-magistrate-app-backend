@@ -17,13 +17,14 @@ const dateLayout = "2006-01-02"
 // DignitarieListItemJSON — элемент списка (плитка), 7 полей.
 // is_creator: 1, если создатель услуги — текущий пользователь.
 type DignitarieListItemJSON struct {
-	ID         uint    `json:"id"`
-	Name       string  `json:"name"`
-	ImageURL   string  `json:"image_url"`
-	StartDate  *string `json:"start_date"`
-	EndDate    *string `json:"end_date"`
-	LikesCount int     `json:"likes_count"`
-	IsCreator  int     `json:"is_creator"`
+	ClipDescription string  `json:"clip_description,omitempty"`
+	ID              uint    `json:"id"`
+	Name            string  `json:"name"`
+	ImageURL        string  `json:"image_url"`
+	StartDate       *string `json:"start_date"`
+	EndDate         *string `json:"end_date"`
+	LikesCount      int     `json:"likes_count"`
+	IsCreator       int     `json:"is_creator"`
 }
 
 // DignitarieListFeedJSON — лента, 10 полей: видео и фото, название, краткое описание,
@@ -75,13 +76,14 @@ type LikeResponse struct {
 
 func DignitarieListToItem(d ds.DignitarieList, currentUserID uint) DignitarieListItemJSON {
 	return DignitarieListItemJSON{
-		ID:         d.ID,
-		Name:       d.Name,
-		ImageURL:   d.ImageURL,
-		StartDate:  formatDate(d.StartDate),
-		EndDate:    formatDate(d.EndDate),
-		LikesCount: len(d.Likes),
-		IsCreator:  boolToInt(d.CreatorID == currentUserID),
+		ClipDescription: d.ClipDescription,
+		ID:              d.ID,
+		Name:            d.Name,
+		ImageURL:        d.ImageURL,
+		StartDate:       formatDate(d.StartDate),
+		EndDate:         formatDate(d.EndDate),
+		LikesCount:      len(d.Likes),
+		IsCreator:       boolToInt(d.CreatorID == currentUserID),
 	}
 }
 
